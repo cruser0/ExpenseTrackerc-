@@ -1,0 +1,6 @@
+@ExpenseTrackerC__HostAddress = http://localhost:5171
+
+GET {{ExpenseTrackerC__HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
