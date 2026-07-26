@@ -19,5 +19,11 @@
             public static readonly string Username = "DB_USER";
             public static readonly string Password = "DB_PASSWORD";
         }
+
+        public static class Supabase
+        {
+            public static readonly string Url = "SUPABASE_URL";
+            public static readonly string JwtEndpoint = "/auth/v1/.well-known/jwks.json";
+        }
     }
 }

@@ -22,6 +22,33 @@ namespace ExpenseTrackerC_.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Category", b =>
+                {
+                    b.Property<int>("CategoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("CategoryId"));
+
+                    b.Property<int?>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsSystemDefined")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("CategoryId");
+
+                    b.HasIndex("FamilyId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Categories", (string)null);
+                });
+
             modelBuilder.Entity("ExpenseTrackerC_.Entities.Expense", b =>
                 {
                     b.Property<int>("ExpenseId")
@@ -34,66 +61,269 @@ namespace ExpenseTrackerC_.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ContextType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("Date")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("ExpenseCategory")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<string>("ExpenseType")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<int>("PayingUserId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("PaymentMode")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<string>("RecurringExpenseType")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.HasKey("ExpenseId");
-
-                    b.HasIndex("PayingUserId");
-
-                    b.ToTable("Expenses", (string)null);
-                });
-
-            modelBuilder.Entity("ExpenseTrackerC_.Entities.Job", b =>
-                {
-                    b.Property<int>("JobId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("JobId"));
-
-                    b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PayerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("RecurringExpenseTemplateId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SplitMethod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
-                    b.HasKey("JobId");
+                    b.HasKey("ExpenseId");
 
-                    b.HasIndex("Title")
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("FamilyId");
+
+                    b.HasIndex("PayerId");
+
+                    b.HasIndex("RecurringExpenseTemplateId");
+
+                    b.ToTable("Expenses", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.ExpenseParticipant", b =>
+                {
+                    b.Property<int>("ExpenseParticipantId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ExpenseParticipantId"));
+
+                    b.Property<int>("ExpenseId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("ShareAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ExpenseParticipantId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ExpenseId", "UserId")
                         .IsUnique();
 
-                    b.ToTable("Jobs", (string)null);
+                    b.ToTable("ExpenseParticipants", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Family", b =>
+                {
+                    b.Property<int>("FamilyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("FamilyId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("FamilyId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.ToTable("Families", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.FamilyInvite", b =>
+                {
+                    b.Property<int>("FamilyInviteId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("FamilyInviteId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MaxUses")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int>("UsesCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("FamilyInviteId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("FamilyId");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("FamilyInvites", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.FamilyMembership", b =>
+                {
+                    b.Property<int>("FamilyMembershipId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("FamilyMembershipId"));
+
+                    b.Property<int>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("FamilyMembershipId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("FamilyId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("FamilyMemberships", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Goal", b =>
+                {
+                    b.Property<int>("GoalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("GoalId"));
+
+                    b.Property<string>("ContextType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CurrentAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("TargetAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime>("TargetDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("GoalId");
+
+                    b.HasIndex("FamilyId");
+
+                    b.HasIndex("OwnerUserId");
+
+                    b.ToTable("Goals", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.MonthlyIncome", b =>
+                {
+                    b.Property<int>("MonthlyIncomeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("MonthlyIncomeId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer");
+
+                    b.HasKey("MonthlyIncomeId");
+
+                    b.HasIndex("UserId", "Year", "Month")
+                        .IsUnique();
+
+                    b.ToTable("MonthlyIncomes", (string)null);
                 });
 
             modelBuilder.Entity("ExpenseTrackerC_.Entities.Payment", b =>
@@ -114,11 +344,67 @@ namespace ExpenseTrackerC_.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("UserId1")
+                        .HasColumnType("uuid");
+
                     b.HasKey("PaymentId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId1");
 
                     b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.RecurringExpenseTemplate", b =>
+                {
+                    b.Property<int>("RecurringExpenseTemplateId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("RecurringExpenseTemplateId"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ContextType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DayOfMonth")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("FamilyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("RecurringExpenseTemplateId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("FamilyId");
+
+                    b.ToTable("RecurringExpenseTemplates");
                 });
 
             modelBuilder.Entity("ExpenseTrackerC_.Entities.Target", b =>
@@ -155,90 +441,168 @@ namespace ExpenseTrackerC_.Migrations
 
             modelBuilder.Entity("ExpenseTrackerC_.Entities.User", b =>
                 {
-                    b.Property<int>("UserId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("UserId"));
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
-                    b.Property<int?>("JobId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasMaxLength(512)
-                        .HasColumnType("character varying(512)");
+                    b.Property<int?>("TargetId")
+                        .HasColumnType("integer");
 
-                    b.HasKey("UserId");
+                    b.HasKey("Id");
 
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("JobId");
+                    b.HasIndex("TargetId");
 
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("ExpenseUser", b =>
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Category", b =>
                 {
-                    b.Property<int>("ExpensesExpenseId")
-                        .HasColumnType("integer");
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("CustomCategories")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
-                    b.Property<int>("UsersUserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("ExpensesExpenseId", "UsersUserId");
-
-                    b.HasIndex("UsersUserId");
-
-                    b.ToTable("UserExpenses", (string)null);
-                });
-
-            modelBuilder.Entity("TargetUser", b =>
-                {
-                    b.Property<int>("TargetsTargetId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UsersUserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("TargetsTargetId", "UsersUserId");
-
-                    b.HasIndex("UsersUserId");
-
-                    b.ToTable("UserTargets", (string)null);
+                    b.Navigation("Family");
                 });
 
             modelBuilder.Entity("ExpenseTrackerC_.Entities.Expense", b =>
                 {
-                    b.HasOne("ExpenseTrackerC_.Entities.User", "PayingUser")
-                        .WithMany("PaidExpenses")
-                        .HasForeignKey("PayingUserId")
+                    b.HasOne("ExpenseTrackerC_.Entities.Category", "Category")
+                        .WithMany("Expenses")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("Expenses")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "Payer")
+                        .WithMany("ExpensesPaid")
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.RecurringExpenseTemplate", "RecurringExpenseTemplate")
+                        .WithMany("GeneratedExpenses")
+                        .HasForeignKey("RecurringExpenseTemplateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Family");
+
+                    b.Navigation("Payer");
+
+                    b.Navigation("RecurringExpenseTemplate");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.ExpenseParticipant", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.Expense", "Expense")
+                        .WithMany("Participants")
+                        .HasForeignKey("ExpenseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("PayingUser");
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "User")
+                        .WithMany("ExpenseParticipations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("ExpenseTrackerC_.Entities.Payment", b =>
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Family", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.FamilyInvite", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "CreatedByUser")
+                        .WithMany("InvitesCreated")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("Invites")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Family");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.FamilyMembership", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("Memberships")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "User")
+                        .WithMany("FamilyMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Family");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Goal", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("Goals")
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "OwnerUser")
+                        .WithMany("Goals")
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Family");
+
+                    b.Navigation("OwnerUser");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.MonthlyIncome", b =>
                 {
                     b.HasOne("ExpenseTrackerC_.Entities.User", "User")
-                        .WithMany("Payments")
+                        .WithMany("MonthlyIncomes")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -246,56 +610,101 @@ namespace ExpenseTrackerC_.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Payment", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.RecurringExpenseTemplate", b =>
+                {
+                    b.HasOne("ExpenseTrackerC_.Entities.Category", "Category")
+                        .WithMany("RecurringTemplates")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.User", "CreatedByUser")
+                        .WithMany("RecurringTemplatesCreated")
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ExpenseTrackerC_.Entities.Family", "Family")
+                        .WithMany("RecurringTemplates")
+                        .HasForeignKey("FamilyId");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Family");
+                });
+
             modelBuilder.Entity("ExpenseTrackerC_.Entities.User", b =>
                 {
-                    b.HasOne("ExpenseTrackerC_.Entities.Job", "Job")
-                        .WithMany("Users")
-                        .HasForeignKey("JobId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Job");
-                });
-
-            modelBuilder.Entity("ExpenseUser", b =>
-                {
-                    b.HasOne("ExpenseTrackerC_.Entities.Expense", null)
-                        .WithMany()
-                        .HasForeignKey("ExpensesExpenseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ExpenseTrackerC_.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UsersUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("TargetUser", b =>
-                {
                     b.HasOne("ExpenseTrackerC_.Entities.Target", null)
-                        .WithMany()
-                        .HasForeignKey("TargetsTargetId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ExpenseTrackerC_.Entities.User", null)
-                        .WithMany()
-                        .HasForeignKey("UsersUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Users")
+                        .HasForeignKey("TargetId");
                 });
 
-            modelBuilder.Entity("ExpenseTrackerC_.Entities.Job", b =>
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Category", b =>
+                {
+                    b.Navigation("Expenses");
+
+                    b.Navigation("RecurringTemplates");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Expense", b =>
+                {
+                    b.Navigation("Participants");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Family", b =>
+                {
+                    b.Navigation("CustomCategories");
+
+                    b.Navigation("Expenses");
+
+                    b.Navigation("Goals");
+
+                    b.Navigation("Invites");
+
+                    b.Navigation("Memberships");
+
+                    b.Navigation("RecurringTemplates");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.RecurringExpenseTemplate", b =>
+                {
+                    b.Navigation("GeneratedExpenses");
+                });
+
+            modelBuilder.Entity("ExpenseTrackerC_.Entities.Target", b =>
                 {
                     b.Navigation("Users");
                 });
 
             modelBuilder.Entity("ExpenseTrackerC_.Entities.User", b =>
                 {
-                    b.Navigation("PaidExpenses");
+                    b.Navigation("ExpenseParticipations");
 
-                    b.Navigation("Payments");
+                    b.Navigation("ExpensesPaid");
+
+                    b.Navigation("FamilyMemberships");
+
+                    b.Navigation("Goals");
+
+                    b.Navigation("InvitesCreated");
+
+                    b.Navigation("MonthlyIncomes");
+
+                    b.Navigation("RecurringTemplatesCreated");
                 });
 #pragma warning restore 612, 618
         }

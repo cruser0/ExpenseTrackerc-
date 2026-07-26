@@ -7,6 +7,6 @@
         public DateTime Date { get; set; } = DateTime.Now;
 
         public int UserId { get; set; }
-        public virtual User User { get; set; } = new User();
+        public virtual User User { get; set; }
     }
 }

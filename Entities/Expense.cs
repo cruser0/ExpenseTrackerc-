@@ -1,55 +1,36 @@
-﻿namespace ExpenseTrackerC_.Entities
+using ExpenseTrackerC_.Enums;
+
+namespace ExpenseTrackerC_.Entities
 {
     public class Expense
     {
         public int ExpenseId { get; set; }
-        public string? Description { get; set; } = string.Empty;
+
+        public required string Title { get; set; }
+        public string? Description { get; set; }
         public decimal Amount { get; set; }
-        public DateTime Date { get; set; } = DateTime.Now;
+        public DateTime Date { get; set; } = DateTime.UtcNow;
 
-        public int PayingUserId { get; set; }
+        public int CategoryId { get; set; }
+        public virtual Category Category { get; set; } = null!;
 
-        public ExpenseType ExpenseType { get; set; } = ExpenseType.OneTime;
+        public Guid PayerId { get; set; }
+        public virtual User Payer { get; set; } = null!;
 
-        public PaymentMode PaymentMode { get; set; } = PaymentMode.Proportional;
+        public ContextType ContextType { get; set; } = ContextType.Personal;
 
-        public RecurringExpenseType? RecurringExpenseType { get; set; } = null;
+        /// <summary>Null when ContextType is Personal; required when Family.</summary>
+        public int? FamilyId { get; set; }
+        public virtual Family? Family { get; set; }
 
-        public ExpenseCategory ExpenseCategory { get; set; } = ExpenseCategory.Other;
+        public SplitMethod SplitMethod { get; set; } = SplitMethod.Personal;
 
-        public virtual User PayingUser { get; set; } = new User();
+        /// <summary>Set when this expense was auto-generated from a recurring template.</summary>
+        public int? RecurringExpenseTemplateId { get; set; }
+        public virtual RecurringExpenseTemplate? RecurringExpenseTemplate { get; set; }
 
-        public virtual ICollection<User> Users { get; set; } = new List<User>();
-    }
-    public enum PaymentMode
-    {
-        OnePerson,
-        Split,
-        Proportional,
-    }   
-    public enum ExpenseType
-    {
-        OneTime,
-        Recurring,
-        PayDebt,
-    }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    public enum RecurringExpenseType
-    {
-        Daily,
-        Weekly,
-        Monthly,
-        Yearly,
-    }
-
-    public enum ExpenseCategory
-    {
-        Bill,
-        Grocery,
-        Rent,
-        Entertainment,
-        HouseRennovation,
-        Vacation,
-        Other,
+        public virtual ICollection<ExpenseParticipant> Participants { get; set; } = new List<ExpenseParticipant>();
     }
 }
